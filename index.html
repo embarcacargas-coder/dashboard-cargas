@@ -2,214 +2,587 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Painel Agenciador de Cargas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadoras | Embarca Cargas</title>
 
 <style>
+*{box-sizing:border-box}
+
 body{
-font-family:Arial;
-margin:0;
-background:#f4f6f9;
+  margin:0;
+  background:#ffffff;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#000;
+  display:flex;
+  justify-content:center;
 }
 
-header{
-background:#111;
-color:white;
-padding:20px;
-font-size:22px;
-}
-
-.container{
-padding:20px;
+.app-container{
+  width:100%;
+  max-width:700px;
+  padding:20px;
 }
 
 .card{
-background:white;
-padding:20px;
-margin-bottom:20px;
-border-radius:10px;
-box-shadow:0 2px 5px rgba(0,0,0,.1);
+  background:#fff;
+  border:1px solid #e0e0e0;
+  border-radius:6px;
+  padding:20px;
+  margin-bottom:20px;
 }
 
-input,select,button{
-padding:10px;
-margin:5px;
-}
-
-button{
-background:#111;
-color:white;
-border:none;
-cursor:pointer;
+.titulo{
+  text-align:center;
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:16px;
+  text-transform:uppercase;
 }
 
 .grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-gap:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;
 }
 
-.stat{
-font-size:26px;
-font-weight:bold;
+.box strong{
+  display:block;
+  font-size:13px;
+  margin-bottom:6px;
 }
 
+.box input{
+  width:100%;
+  padding:14px;
+  border:1px solid #d0d0d0;
+  border-radius:4px;
+  font-size:15px;
+}
+
+.box input:focus{
+  border-color:#000;
+  outline:none;
+}
+
+.btn{
+  margin-top:20px;
+  width:100%;
+  background:#ffcc00;
+  color:#000;
+  padding:14px;
+  text-align:center;
+  font-weight:bold;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.resultado{
+  margin-top:16px;
+  padding:14px;
+  border:2px solid #000;
+  border-radius:6px;
+  font-weight:bold;
+  line-height:1.6;
+  text-align:center;
+}
+
+.destaque{
+  margin-top:16px;
+  background:#ffcc00;
+  border-radius:6px;
+  padding:20px;
+  text-align:center;
+}
+
+.destaque small{
+  display:block;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.destaque .valor{
+  font-size:30px;
+  font-weight:900;
+  color:#000;
+}
+
+.destaque .litros{
+  margin-top:6px;
+  font-size:22px;
+  font-weight:800;
+  color:#fff;
+}
 </style>
 </head>
 
 <body>
 
-<header>🚛 PAINEL OPERACIONAL — AGENCIADOR DE CARGAS</header>
+<div class="app-container">
 
-<div class="container">
+  <!-- CALCULADORA DO FRETE -->
+  <div class="card">
+    <div class="titulo">Calculadora do Valor da Viagem</div>
 
-<div class="grid">
+    <div class="grid">
+      <div class="box">
+        <strong>KM rodados</strong>
+        <input type="number" id="freteKm" placeholder="0">
+      </div>
 
-<div class="card">
-<h3>Nova Carga</h3>
-<input id="origem" placeholder="Origem">
-<input id="destino" placeholder="Destino">
-<input id="valor" placeholder="Valor Frete">
-<select id="status">
-<option>Disponível</option>
-<option>Em Transporte</option>
-<option>Entregue</option>
-</select>
-<button onclick="salvarCarga()">Salvar</button>
-</div>
+      <div class="box">
+        <strong>Preço por KM (R$)</strong>
+        <input class="money" id="precoKm" placeholder="0,00">
+      </div>
+    </div>
 
-<div class="card">
-<h3>Cadastrar Transportador</h3>
-<input id="nomeMotorista" placeholder="Nome">
-<input type="file" id="docs" multiple>
-<button onclick="salvarMotorista()">Salvar</button>
-</div>
+    <div class="btn" onclick="calcularFrete()">Calcular Valor</div>
 
-<div class="card">
-<h3>Calculadora Frete</h3>
-<input id="km" placeholder="KM">
-<input id="valorKm" placeholder="Valor por KM">
-<button onclick="calcularFrete()">Calcular</button>
-<div id="resultadoFrete"></div>
-</div>
+    <div class="resultado" id="resultadoFrete">—</div>
+  </div>
 
-<div class="card">
-<h3>Simulador Lucro</h3>
-<input id="custo" placeholder="Custo">
-<input id="venda" placeholder="Valor Cobrado">
-<button onclick="lucro()">Calcular</button>
-<div id="lucroResultado"></div>
-</div>
+  <!-- CALCULADORA DE CONSUMO -->
+  <div class="card">
+    <div class="titulo">Calculadora de Consumo de Combustível</div>
 
-</div>
+    <div class="grid">
+      <div class="box">
+        <strong>Preço do combustível (R$/L)</strong>
+        <input class="money" id="precoDiesel" placeholder="0,00">
+      </div>
 
-<div class="card">
-<h3>Indicadores</h3>
-Cargas cadastradas: <span class="stat" id="totalCargas">0</span>
-</div>
+      <div class="box">
+        <strong>KM da viagem</strong>
+        <input type="number" id="kmViagem" placeholder="0">
+      </div>
 
-<div class="card">
-<h3>Lista de Cargas</h3>
-<ul id="lista"></ul>
-</div>
+      <div class="box">
+        <strong>Consumo (km por litro)</strong>
+        <input type="number" id="consumo" placeholder="0">
+      </div>
+    </div>
+
+    <div class="btn" onclick="calcularConsumo()">Calcular Consumo</div>
+
+    <div id="resultadoConsumo"></div>
+  </div>
 
 </div>
 
 <script>
 
-// Banco local
-let db;
-let request = indexedDB.open("cargasDB",1);
+// MÁSCARA APENAS PARA CAMPOS DE DINHEIRO
+document.querySelectorAll('.money').forEach(input=>{
+  input.addEventListener('input', ()=>{
+    let v = input.value.replace(/\D/g,'');
+    v = (Number(v) / 100).toFixed(2);
+    v = v.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    input.value = v;
+  });
+});
 
-request.onupgradeneeded = e=>{
-db=e.target.result;
-db.createObjectStore("cargas",{autoIncrement:true});
-db.createObjectStore("motoristas",{autoIncrement:true});
-};
-
-request.onsuccess=e=>{
-db=e.target.result;
-listarCargas();
-};
-
-// salvar carga
-function salvarCarga(){
-let origem=document.getElementById("origem").value;
-let destino=document.getElementById("destino").value;
-let valor=document.getElementById("valor").value;
-let status=document.getElementById("status").value;
-
-let tx=db.transaction("cargas","readwrite");
-tx.objectStore("cargas").add({origem,destino,valor,status});
-
-listarCargas();
+function getValorMoney(id){
+  return Number(
+    document.getElementById(id).value
+      .replace(/\./g,'')
+      .replace(',','.')
+  );
 }
 
-// listar cargas
-function listarCargas(){
-let lista=document.getElementById("lista");
-lista.innerHTML="";
-
-let tx=db.transaction("cargas","readonly");
-let store=tx.objectStore("cargas");
-
-store.openCursor().onsuccess=e=>{
-let cursor=e.target.result;
-if(cursor){
-let li=document.createElement("li");
-li.textContent=`${cursor.value.origem} → ${cursor.value.destino} | R$ ${cursor.value.valor} | ${cursor.value.status}`;
-lista.appendChild(li);
-cursor.continue();
+function getValorNumero(id){
+  return Number(document.getElementById(id).value);
 }
 
-document.getElementById("totalCargas").textContent=lista.children.length;
-};
-}
-
-// salvar motorista
-function salvarMotorista(){
-let nome=document.getElementById("nomeMotorista").value;
-let files=document.getElementById("docs").files;
-
-let readerData=[];
-let count=0;
-
-if(files.length===0){
-gravarMotorista(nome,[]);
-return;
-}
-
-for(let file of files){
-let reader=new FileReader();
-reader.onload=e=>{
-readerData.push(e.target.result);
-count++;
-if(count===files.length) gravarMotorista(nome,readerData);
-};
-reader.readAsDataURL(file);
-}
-}
-
-function gravarMotorista(nome,docs){
-let tx=db.transaction("motoristas","readwrite");
-tx.objectStore("motoristas").add({nome,docs});
-alert("Transportador salvo");
-}
-
-// calculadora frete
 function calcularFrete(){
-let km=parseFloat(document.getElementById("km").value);
-let valor=parseFloat(document.getElementById("valorKm").value);
-document.getElementById("resultadoFrete").innerText="R$ "+(km*valor).toFixed(2);
+  const km = getValorNumero('freteKm');
+  const precoKm = getValorMoney('precoKm');
+
+  if(!km || !precoKm){
+    document.getElementById('resultadoFrete').innerHTML =
+      "Preencha todos os campos.";
+    return;
+  }
+
+  const total = km * precoKm;
+
+  document.getElementById('resultadoFrete').innerHTML = `
+    <b>Valor da sua viagem</b><br>
+    R$ ${total.toFixed(2).replace('.',',')}
+  `;
 }
 
-// lucro
-function lucro(){
-let custo=parseFloat(document.getElementById("custo").value);
-let venda=parseFloat(document.getElementById("venda").value);
-document.getElementById("lucroResultado").innerText="Lucro: R$ "+(venda-custo).toFixed(2);
+function calcularConsumo(){
+  const preco = getValorMoney('precoDiesel');
+  const km = getValorNumero('kmViagem');
+  const consumo = getValorNumero('consumo');
+
+  if(!preco || !km || !consumo){
+    document.getElementById('resultadoConsumo').innerHTML =
+      "<div class='resultado'>Preencha todos os campos.</div>";
+    return;
+  }
+
+  const litros = km / consumo;
+  const custo = litros * preco;
+
+  document.getElementById('resultadoConsumo').innerHTML = `
+    <div class="destaque">
+      <small>Consumo estimado da viagem</small>
+      <div class="valor">R$ ${custo.toFixed(2).replace('.',',')}</div>
+      <div class="litros">${litros.toFixed(1)} L</div>
+    </div>
+  `;
 }
 
 </script>
 
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAINEL OPERACIONAL</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#f8f8f8;
+font-family:Arial,Helvetica,sans-serif;
+display:flex;
+justify-content:center;
+}
+.app{
+width:100%;
+max-width:1000px;
+padding:20px;
+}
+.card{
+background:#fff;
+padding:20px;
+border-radius:8px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+h2{
+text-align:center;
+text-transform:uppercase;
+}
+label{
+font-size:12px;
+font-weight:bold;
+display:block;
+margin-top:10px;
+text-transform:uppercase;
+}
+input{
+width:100%;
+padding:8px;
+margin-top:5px;
+border:1px solid #ccc;
+border-radius:4px;
+text-transform:uppercase;
+}
+button{
+margin-top:15px;
+padding:10px;
+border:none;
+background:#ffc107;
+color:#000;
+border-radius:4px;
+cursor:pointer;
+font-weight:bold;
+}
+.menu{
+text-align:right;
+margin-bottom:10px;
+}
+.dropdown{
+display:none;
+margin-top:5px;
+}
+.dropdown button{
+background:#dc3545;
+color:#fff;
+width:200px;
+}
+.resumo{
+display:flex;
+justify-content:space-between;
+margin-top:15px;
+gap:10px;
+}
+.boxResumo{
+flex:1;
+background:#fff3cd;
+padding:15px;
+border-radius:6px;
+text-align:center;
+font-weight:bold;
+}
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+font-size:11px;
+}
+th,td{
+border:1px solid #ddd;
+padding:6px;
+text-align:center;
+text-transform:uppercase;
+}
+th{
+background:#f2f2f2;
+}
+.exportBtn{
+background:#28a745;
+color:#fff;
+padding:5px 8px;
+font-size:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<div class="menu">
+<button onclick="toggleMenu()">MENU</button>
+<div class="dropdown" id="dropdown">
+<button onclick="exportarMes()">EXPORTAR RELATÓRIO DO MÊS</button>
+<button onclick="limpar()">LIMPAR HISTÓRICO</button>
+</div>
+</div>
+
+<div class="card">
+<h2>REGISTRO DE CARGA</h2>
+
+<label>DATA</label>
+<input type="date" id="data">
+
+<label>CLIENTE</label>
+<input type="text" id="cliente">
+
+<label>TRANSPORTADOR</label>
+<input type="text" id="transportador">
+
+<label>ORIGEM</label>
+<input type="text" id="origem">
+
+<label>DESTINO</label>
+<input type="text" id="destino">
+
+<label>ITEM CARREGADO</label>
+<input type="text" id="item">
+
+<label>VALOR TOTAL DA CARGA</label>
+<input class="money" id="valorTotal">
+
+<label>INTERMEDIAÇÃO</label>
+<input class="money" id="intermediacao">
+
+<button onclick="salvar()">SALVAR CARGA</button>
+
+<div class="resumo">
+<div class="boxResumo">GIRO DO MÊS<br>R$ <span id="giro">0,00</span></div>
+<div class="boxResumo">INTERMEDIAÇÃO<br>R$ <span id="interTotal">0,00</span></div>
+<div class="boxResumo">LUCRO LÍQUIDO<br>R$ <span id="lucroTotal">0,00</span></div>
+</div>
+
+<canvas id="grafico" height="120"></canvas>
+
+<table>
+<thead>
+<tr>
+<th>DATA</th>
+<th>CLIENTE</th>
+<th>TRANSPORTADOR</th>
+<th>VALOR</th>
+<th>INTERM.</th>
+<th>EXPORTAR</th>
+</tr>
+</thead>
+<tbody id="historico"></tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+
+let registros = JSON.parse(localStorage.getItem("registros")) || [];
+
+function toggleMenu(){
+const d=document.getElementById("dropdown");
+d.style.display=d.style.display==="block"?"none":"block";
+}
+
+function limpar(){
+if(confirm("TEM CERTEZA QUE DESEJA LIMPAR TUDO?")){
+localStorage.removeItem("registros");
+location.reload();
+}
+}
+
+function formatar(v){
+return v.toLocaleString("pt-BR",{minimumFractionDigits:2});
+}
+
+function pegarValor(id){
+return Number(document.getElementById(id).value.replace(/\./g,'').replace(',','.'));
+}
+
+document.addEventListener("input",function(e){
+if(e.target.classList.contains("money")){
+let v=e.target.value.replace(/\D/g,'');
+if(v===""){e.target.value="";return;}
+v=(parseInt(v)/100).toFixed(2);
+v=v.replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");
+e.target.value=v;
+}
+});
+
+function salvar(){
+
+const registro={
+data:data.value,
+cliente:cliente.value.toUpperCase(),
+transportador:transportador.value.toUpperCase(),
+origem:origem.value.toUpperCase(),
+destino:destino.value.toUpperCase(),
+item:item.value.toUpperCase(),
+valor:pegarValor("valorTotal"),
+inter:pegarValor("intermediacao")
+};
+
+if(!registro.data||!registro.valor)return;
+
+registro.lucro=registro.inter;
+
+registros.push(registro);
+localStorage.setItem("registros",JSON.stringify(registros));
+location.reload();
+}
+
+function carregar(){
+
+let giro=0,interTotal=0,lucroTotal=0;
+
+const tbody=document.getElementById("historico");
+
+registros.forEach((r,i)=>{
+giro+=r.valor;
+interTotal+=r.inter;
+lucroTotal+=r.lucro;
+
+tbody.innerHTML+=`
+<tr>
+<td>${r.data}</td>
+<td>${r.cliente}</td>
+<td>${r.transportador}</td>
+<td>R$ ${formatar(r.valor)}</td>
+<td>R$ ${formatar(r.inter)}</td>
+<td><button class="exportBtn" onclick="exportarCarga(${i})">TXT</button></td>
+</tr>
+`;
+});
+
+giroSpan=document.getElementById("giro");
+interSpan=document.getElementById("interTotal");
+lucroSpan=document.getElementById("lucroTotal");
+
+giroSpan.innerText=formatar(giro);
+interSpan.innerText=formatar(interTotal);
+lucroSpan.innerText=formatar(lucroTotal);
+
+criarGrafico();
+}
+
+function criarGrafico(){
+
+const ctx=document.getElementById("grafico");
+
+new Chart(ctx,{
+type:"bar",
+data:{
+labels:registros.map(r=>r.data),
+datasets:[
+{
+label:"VALOR TOTAL",
+data:registros.map(r=>r.valor),
+backgroundColor:"#007bff"
+},
+{
+label:"INTERMEDIAÇÃO",
+data:registros.map(r=>r.inter),
+backgroundColor:"#ffc107"
+}
+]
+},
+options:{
+responsive:true,
+plugins:{
+tooltip:{
+callbacks:{
+label:function(context){
+return context.dataset.label+": R$ "+formatar(context.raw);
+}
+}
+}
+},
+scales:{y:{beginAtZero:true}}
+}
+});
+}
+
+function exportarCarga(i){
+const r=registros[i];
+let texto=`
+DATA: ${r.data}
+CLIENTE: ${r.cliente}
+TRANSPORTADOR: ${r.transportador}
+ORIGEM: ${r.origem}
+DESTINO: ${r.destino}
+ITEM: ${r.item}
+VALOR TOTAL: R$ ${formatar(r.valor)}
+INTERMEDIAÇÃO: R$ ${formatar(r.inter)}
+`;
+download(texto,"carga_"+r.data+".txt");
+}
+
+function exportarMes(){
+let texto="RELATÓRIO COMPLETO\n\n";
+registros.forEach(r=>{
+texto+=`
+DATA: ${r.data}
+CLIENTE: ${r.cliente}
+VALOR: R$ ${formatar(r.valor)}
+INTERMEDIAÇÃO: R$ ${formatar(r.inter)}
+---------------------------\n`;
+});
+download(texto,"relatorio_mes.txt");
+}
+
+function download(conteudo,nome){
+const blob=new Blob([conteudo],{type:"text/plain"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download=nome;
+a.click();
+}
+
+carregar();
+
+</script>
+</body>
+</html>
+
+
+
+
+
