@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Agenciador de Cargas</title>
+
+<style>
+body{
+font-family:Arial;
+margin:0;
+background:#f4f6f9;
+}
+
+header{
+background:#111;
+color:white;
+padding:20px;
+font-size:22px;
+}
+
+.container{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+
+input,select,button{
+padding:10px;
+margin:5px;
+}
+
+button{
+background:#111;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:20px;
+}
+
+.stat{
+font-size:26px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>🚛 PAINEL OPERACIONAL — AGENCIADOR DE CARGAS</header>
+
+<div class="container">
+
+<div class="grid">
+
+<div class="card">
+<h3>Nova Carga</h3>
+<input id="origem" placeholder="Origem">
+<input id="destino" placeholder="Destino">
+<input id="valor" placeholder="Valor Frete">
+<select id="status">
+<option>Disponível</option>
+<option>Em Transporte</option>
+<option>Entregue</option>
+</select>
+<button onclick="salvarCarga()">Salvar</button>
+</div>
+
+<div class="card">
+<h3>Cadastrar Transportador</h3>
+<input id="nomeMotorista" placeholder="Nome">
+<input type="file" id="docs" multiple>
+<button onclick="salvarMotorista()">Salvar</button>
+</div>
+
+<div class="card">
+<h3>Calculadora Frete</h3>
+<input id="km" placeholder="KM">
+<input id="valorKm" placeholder="Valor por KM">
+<button onclick="calcularFrete()">Calcular</button>
+<div id="resultadoFrete"></div>
+</div>
+
+<div class="card">
+<h3>Simulador Lucro</h3>
+<input id="custo" placeholder="Custo">
+<input id="venda" placeholder="Valor Cobrado">
+<button onclick="lucro()">Calcular</button>
+<div id="lucroResultado"></div>
+</div>
+
+</div>
+
+<div class="card">
+<h3>Indicadores</h3>
+Cargas cadastradas: <span class="stat" id="totalCargas">0</span>
+</div>
+
+<div class="card">
+<h3>Lista de Cargas</h3>
+<ul id="lista"></ul>
+</div>
+
+</div>
+
+<script>
+
+// Banco local
+let db;
+let request = indexedDB.open("cargasDB",1);
+
+request.onupgradeneeded = e=>{
+db=e.target.result;
+db.createObjectStore("cargas",{autoIncrement:true});
+db.createObjectStore("motoristas",{autoIncrement:true});
+};
+
+request.onsuccess=e=>{
+db=e.target.result;
+listarCargas();
+};
+
+// salvar carga
+function salvarCarga(){
+let origem=document.getElementById("origem").value;
+let destino=document.getElementById("destino").value;
+let valor=document.getElementById("valor").value;
+let status=document.getElementById("status").value;
+
+let tx=db.transaction("cargas","readwrite");
+tx.objectStore("cargas").add({origem,destino,valor,status});
+
+listarCargas();
+}
+
+// listar cargas
+function listarCargas(){
+let lista=document.getElementById("lista");
+lista.innerHTML="";
+
+let tx=db.transaction("cargas","readonly");
+let store=tx.objectStore("cargas");
+
+store.openCursor().onsuccess=e=>{
+let cursor=e.target.result;
+if(cursor){
+let li=document.createElement("li");
+li.textContent=`${cursor.value.origem} → ${cursor.value.destino} | R$ ${cursor.value.valor} | ${cursor.value.status}`;
+lista.appendChild(li);
+cursor.continue();
+}
+
+document.getElementById("totalCargas").textContent=lista.children.length;
+};
+}
+
+// salvar motorista
+function salvarMotorista(){
+let nome=document.getElementById("nomeMotorista").value;
+let files=document.getElementById("docs").files;
+
+let readerData=[];
+let count=0;
+
+if(files.length===0){
+gravarMotorista(nome,[]);
+return;
+}
+
+for(let file of files){
+let reader=new FileReader();
+reader.onload=e=>{
+readerData.push(e.target.result);
+count++;
+if(count===files.length) gravarMotorista(nome,readerData);
+};
+reader.readAsDataURL(file);
+}
+}
+
+function gravarMotorista(nome,docs){
+let tx=db.transaction("motoristas","readwrite");
+tx.objectStore("motoristas").add({nome,docs});
+alert("Transportador salvo");
+}
+
+// calculadora frete
+function calcularFrete(){
+let km=parseFloat(document.getElementById("km").value);
+let valor=parseFloat(document.getElementById("valorKm").value);
+document.getElementById("resultadoFrete").innerText="R$ "+(km*valor).toFixed(2);
+}
+
+// lucro
+function lucro(){
+let custo=parseFloat(document.getElementById("custo").value);
+let venda=parseFloat(document.getElementById("venda").value);
+document.getElementById("lucroResultado").innerText="Lucro: R$ "+(venda-custo).toFixed(2);
+}
+
+</script>
+
+</body>
+</html>
